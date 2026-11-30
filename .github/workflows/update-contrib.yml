@@ -1,0 +1,49 @@
+name: Update Contribution Wall
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "assets/contrib/**"
+      - "README.md"
+  schedule:
+    # 每天北京时间 02:00 (UTC 18:00) 定时刷新，确保跨日后时间窗口自动前进
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-contrib-wall
+  cancel-in-progress: true
+
+jobs:
+  update-wall:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate 90-day single-row SVGs and update README
+        run: python3 scripts/generate_contrib.py
+
+      - name: Commit and push changes if any
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets/contrib/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(ci): update 90-day contribution wall [skip ci]"
+          git push

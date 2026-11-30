@@ -1,0 +1,25 @@
+# Compiled binaries & build artifacts
+*.exe
+*.out
+*.o
+*.obj
+*.bin
+*.class
+*.pyc
+__pycache__/
+
+# Local test input/output files
+*.in
+*.ans
+input.txt
+output.txt
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
