@@ -45,30 +45,29 @@ _统计区间：`2026-09-02` ~ `2026-11-30`（共 90 天，右端为今日，北
 
 ## 📂 仓库目录结构与命名规范
 
-本仓库采用**混合目录结构**：个人题解放各自目录（彻底避免多人 PR 冲突），公共模板与知识笔记按专题分类（方便全员检索复用）。
+本仓库顶层按内容分为 **题解（`solutions/`）**、**模板（`templates/`）**、**知识笔记（`notes/`）** 三大目录；**每个分类的下一级目录统一为成员个人目录**——请大家在对应分类下新建一个**以自己名字（姓名 / 昵称 / GitHub ID，保持三处一致）命名的文件夹**，在自己的文件夹内自由维护，彻底避免多人 PR 冲突！
 
 ```text
 2026-repo/
-├── members/                      # 个人空间（按 GitHub ID 分目录，互不冲突）
-│   └── <your-github-id>/         # 例如：members/zhangsan/
-│       ├── README.md             # （可选）个人简介 / 刷题计划
-│       └── solutions/            # 个人题解（建议按 OJ 平台分类）
-│           ├── codeforces/       # 例如：CF1985D-Manhattan-Circle.md
-│           ├── luogu/            # 例如：P3372-线段树1.md
-│           ├── atcoder/          # 例如：ABC360D-Ghost-Ants.md
-│           └── leetcode/         # 例如：LC0001-两数之和.md
+├── solutions/                    # 题解区（下一级为成员目录）
+│   └── <你的名字>/                # 例如：solutions/zhangsan/
+│       ├── codeforces/           # 建议在个人目录下按 OJ 平台分类
+│       │   └── CF1985D-Manhattan-Circle.md
+│       ├── luogu/                # 例如：P3372-线段树1.md
+│       ├── atcoder/              # 例如：ABC360D-Ghost-Ants.md
+│       └── leetcode/             # 例如：LC0001-两数之和.md
 │
-├── templates/                    # 公共算法模板库（按算法大类分类）
-│   ├── data-structures/          # 数据结构（线段树、树状数组、并查集等）
-│   ├── graph/                    # 图论（最短路、最小生成树、网络流等）
-│   ├── dp/                       # 动态规划（背包、树形 DP、状压 DP 等）
-│   ├── math/                     # 数论与数学（快速幂、筛法、组合数等）
-│   ├── string/                   # 字符串（KMP、哈希、AC 自动机等）
-│   ├── geometry/                 # 计算几何
-│   └── misc/                     # 常用技巧（快读、离散化、二分等）
+├── templates/                    # 算法模板区（下一级为成员目录）
+│   └── <你的名字>/                # 例如：templates/zhangsan/
+│       ├── data-structures/      # 数据结构（线段树、树状数组、并查集等）
+│       ├── graph/                # 图论（最短路、最小生成树、网络流等）
+│       ├── dp/                   # 动态规划（背包、树形 DP、状压 DP 等）
+│       ├── math/                 # 数论与数学（快速幂、筛法、组合数等）
+│       └── string/               # 字符串（KMP、哈希、AC 自动机等）
 │
-├── notes/                        # 公共知识笔记与专题总结
-│   └── <topic>/                  # 例如：notes/graph/dijkstra-summary.md
+├── notes/                        # 知识笔记区（下一级为成员目录）
+│   └── <你的名字>/                # 例如：notes/zhangsan/
+│       └── graph/                # 例如：notes/zhangsan/graph/dijkstra-summary.md
 │
 ├── assets/contrib/               # [自动生成] 成员单行绿块 SVG，请勿手动修改
 ├── scripts/                      # [维护脚本] 绿块统计与 SVG 生成脚本
@@ -78,11 +77,10 @@ _统计区间：`2026-09-02` ~ `2026-11-30`（共 90 天，右端为今日，北
 
 ### 命名与提交红线
 
-1. **目录与文件名**：统一使用**英文、数字、连字符 `-` 或下划线 `_`**（或简短规范的中文题名），**严禁包含空格**与特殊字符（如 `? * : < > |`）。
-2. **严禁提交垃圾文件**：不要提交编译产物（`.exe`、`.out`、`.o`、`.class`）、IDE 配置（`.vscode/`、`.idea/`）或超大二进制文件（仓库已内置 `.gitignore` 防护）。
-3. **公共目录修改原则**：
-   - `members/<your-github-id>/` 下由你自己全权维护，请勿修改他人的个人目录；
-   - 向 `templates/`、`notes/` 提交或完善公共内容时，请确保代码已通过主流 OJ 验证、注释清晰、格式统一。
+1. **个人目录命名统一**：在 `solutions/`、`templates/`、`notes/` 下请使用**相同的个人文件夹名**（推荐用自己的姓名拼音、常用昵称或 GitHub ID），方便大家一眼定位你的所有沉淀。
+2. **文件与子目录命名**：统一使用**英文、数字、连字符 `-` 或下划线 `_`**（或简短规范的中文题名），**严禁包含空格**与特殊字符（如 `? * : < > |`）。
+3. **严禁提交垃圾文件**：不要提交编译产物（`.exe`、`.out`、`.o`、`.class`）、IDE 配置（`.vscode/`、`.idea/`）或超大二进制文件（仓库已内置 `.gitignore` 防护）。
+4. **个人目录互不干扰原则**：只在你自己的 `<你的名字>/` 目录下新增或修改文件，**严禁未经同意修改他人的个人目录**。
 
 ---
 
@@ -150,12 +148,12 @@ git checkout -b feat/cf1985d-solution
 
 ### 第 4 步：添加你的题解 / 模板 / 笔记
 
-按目录规范在对应文件夹下创建文件，例如：
-- 个人题解：`members/<your-github-id>/solutions/codeforces/CF1985D-Manhattan-Circle.md`
-- 公共模板：`templates/data-structures/segment-tree.md`
-- 知识笔记：`notes/dp/knapsack-summary.md`
+按目录规范在对应分类下建好自己的个人文件夹并添加文件，例如：
+- 题解：`solutions/<你的名字>/codeforces/CF1985D-Manhattan-Circle.md`
+- 模板：`templates/<你的名字>/data-structures/segment-tree.md`
+- 知识笔记：`notes/<你的名字>/dp/knapsack-summary.md`
 
-（可选）如果你是第一次提交，或者本地 Git 邮箱不是 GitHub noreply 邮箱，可以在根目录 `members.json` 中加上自己的一条记录，方便绿块墙显示你的昵称与头像。
+（可选）如果你想在贡献绿块墙上显示自定义中文昵称，可以在根目录 `members.json` 中加上自己的一条记录（头像与主页链接会自动根据 GitHub 账号解析）。
 
 ---
 
@@ -166,7 +164,7 @@ git checkout -b feat/cf1985d-solution
 git status
 
 # 暂存修改的文件（推荐指定路径，避免误加无关文件）
-git add members/<your-github-id>/
+git add solutions/<你的名字>/
 
 # 按规范写 Commit 信息并提交
 git commit -m "feat(solution): add CF1985D Manhattan Circle solution"
@@ -232,7 +230,7 @@ git push -u origin feat/cf1985d-solution
 - [ ] 本次 PR 仅包含**单一主题**（例如一次专题题解或一个模板，不要把无关改动塞进同一个 PR）
 - [ ] 文件放在了正确的目录，命名符合规范，未包含 `.exe` / `.out` / `.vscode` 等无关文件
 - [ ] 题解中的代码已在对应 OJ 上 **AC**，模板代码已通过基本测试
-- [ ] 没有修改他人的 `members/<other-id>/` 目录，也没有手动编辑 `assets/contrib/`
+- [ ] 没有修改他人的个人目录，也没有手动编辑 `assets/contrib/`
 - [ ] PR 标题与 Commit 信息清晰规范
 
 ---
