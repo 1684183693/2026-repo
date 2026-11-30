@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 90-day single-row contribution SVGs and update README.md."""
+"""Generate 90-day single-row contribution SVGs from merged PRs and update README.md."""
 
 from __future__ import annotations
 
@@ -8,12 +8,11 @@ import html
 import json
 import os
 import re
-import subprocess
 import urllib.error
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 README_PATH = REPO_ROOT / "README.md"
@@ -23,54 +22,59 @@ ASSETS_DIR = REPO_ROOT / "assets" / "contrib"
 DAYS_WINDOW = 90
 TZ_CN = dt.timezone(dt.timedelta(hours=8))
 DEFAULT_REPO = "HHU-ACM/2026-repo"
+BASE_BRANCH = "main"
+MAX_API_PAGES = 50
 
 START_MARKER = "<!-- CONTRIB_WALL_START -->"
 END_MARKER = "<!-- CONTRIB_WALL_END -->"
 
-NOREPLY_RE = re.compile(
-    r"^(?:\d+\+)?([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)@users\.noreply\.github\.com$",
-    re.IGNORECASE,
-)
-
-BOT_IDENTIFIERS = {
+BOT_LOGINS = {
     "github-actions[bot]",
     "github-actions",
-    "41898282+github-actions[bot]@users.noreply.github.com",
     "dependabot[bot]",
+    "renovate[bot]",
 }
 
 
-def load_members_config() -> Tuple[Dict[str, dict], Dict[str, str], List[dict]]:
-    """Return (by_github_lower, email_to_github_lower, raw_members)."""
+def load_members_config() -> Dict[str, dict]:
+    """Return mapping of github_lower -> {github, name}."""
     if not MEMBERS_PATH.exists():
-        return {}, {}, []
+        return {}
     data = json.loads(MEMBERS_PATH.read_text(encoding="utf-8"))
     members = data.get("members", []) if isinstance(data, dict) else data
 
     by_github: Dict[str, dict] = {}
-    email_map: Dict[str, str] = {}
     for entry in members:
         gh = (entry.get("github") or "").strip()
         if not gh:
             continue
-        gh_key = gh.lower()
-        by_github[gh_key] = {
+        by_github[gh.lower()] = {
             "github": gh,
             "name": (entry.get("name") or "").strip(),
         }
-        for email in entry.get("emails", []):
-            em = email.strip().lower()
-            if em:
-                email_map[em] = gh_key
-    return by_github, email_map, members
+    return by_github
 
 
-def fetch_github_author_maps() -> Tuple[Dict[str, str], Dict[str, str]]:
-    """Fetch (sha -> github_login, email_lower -> github_login) from GitHub API."""
-    repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
-    if not repo:
-        return {}, {}
+def is_bot(login: str, user_type: str = "") -> bool:
+    ll = login.strip().lower()
+    return (
+        ll in BOT_LOGINS
+        or ll.endswith("[bot]")
+        or user_type.strip().lower() == "bot"
+    )
 
+
+def parse_iso_to_cn_date(ts: str) -> dt.date:
+    """Convert GitHub ISO-8601 UTC timestamp to Beijing (UTC+8) date."""
+    normalized = ts.strip()
+    if normalized.endswith("Z"):
+        normalized = normalized[:-1] + "+00:00"
+    parsed = dt.datetime.fromisoformat(normalized)
+    return parsed.astimezone(TZ_CN).date()
+
+
+def fetch_merged_prs(repo: str) -> List[Tuple[str, dt.date]]:
+    """Fetch all PRs merged into BASE_BRANCH as (github_login, merged_cn_date)."""
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     headers = {
         "Accept": "application/vnd.github+json",
@@ -79,130 +83,38 @@ def fetch_github_author_maps() -> Tuple[Dict[str, str], Dict[str, str]]:
     if token:
         headers["Authorization"] = f"Bearer {token}"
 
-    sha_to_login: Dict[str, str] = {}
-    email_to_login: Dict[str, str] = {}
-
-    for page in range(1, 6):
-        url = f"https://api.github.com/repos/{repo}/commits?per_page=100&page={page}"
+    merged_prs: List[Tuple[str, dt.date]] = []
+    for page in range(1, MAX_API_PAGES + 1):
+        url = (
+            f"https://api.github.com/repos/{repo}/pulls"
+            f"?state=closed&base={BASE_BRANCH}&sort=updated&direction=desc"
+            f"&per_page=100&page={page}"
+        )
         req = urllib.request.Request(url, headers=headers)
         try:
-            with urllib.request.urlopen(req, timeout=15) as resp:
+            with urllib.request.urlopen(req, timeout=20) as resp:
                 items = json.loads(resp.read().decode("utf-8"))
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
-            break
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+            raise RuntimeError(f"Failed to fetch merged PRs from {url}: {exc}") from exc
 
         if not isinstance(items, list) or not items:
             break
 
-        for item in items:
-            sha = (item.get("sha") or "").strip()
-            author = item.get("author") or {}
-            login = (author.get("login") or "").strip()
-            if not login:
+        for pr in items:
+            merged_at = pr.get("merged_at")
+            if not merged_at:
                 continue
-            if sha:
-                sha_to_login[sha] = login
-            commit_author = (item.get("commit") or {}).get("author") or {}
-            email = (commit_author.get("email") or "").strip().lower()
-            if email and email not in email_to_login:
-                email_to_login[email] = login
+            user = pr.get("user") or {}
+            login = (user.get("login") or "").strip()
+            user_type = (user.get("type") or "").strip()
+            if not login or is_bot(login, user_type):
+                continue
+            merged_prs.append((login, parse_iso_to_cn_date(merged_at)))
 
         if len(items) < 100:
             break
 
-    return sha_to_login, email_to_login
-
-
-def is_bot(name: str, email: str, login: Optional[str] = None) -> bool:
-    nl = name.strip().lower()
-    el = email.strip().lower()
-    ll = (login or "").strip().lower()
-    return (
-        nl in BOT_IDENTIFIERS
-        or el in BOT_IDENTIFIERS
-        or ll in BOT_IDENTIFIERS
-        or nl.endswith("[bot]")
-        or ll.endswith("[bot]")
-    )
-
-
-def resolve_identity(
-    commit_sha: str,
-    author_name: str,
-    author_email: str,
-    by_github: Dict[str, dict],
-    email_map: Dict[str, str],
-    sha_to_login: Dict[str, str],
-    api_email_to_login: Dict[str, str],
-) -> Tuple[str, Optional[str], str]:
-    """Return (canonical_key, github_username_or_None, display_name)."""
-    em = author_email.strip().lower()
-    name = author_name.strip()
-
-    # 1. Explicit members.json email mapping
-    if em in email_map:
-        gh_key = email_map[em]
-        info = by_github[gh_key]
-        return f"gh:{gh_key}", info["github"], info["name"] or info["github"]
-
-    # 2. GitHub API resolved login (by commit SHA or email)
-    api_login = sha_to_login.get(commit_sha) or api_email_to_login.get(em)
-    if api_login:
-        gh_key = api_login.lower()
-        if gh_key in by_github:
-            info = by_github[gh_key]
-            return f"gh:{gh_key}", info["github"], info["name"] or info["github"]
-        return f"gh:{gh_key}", api_login, name or api_login
-
-    # 3. GitHub noreply email
-    m = NOREPLY_RE.match(em)
-    if m:
-        gh = m.group(1)
-        gh_key = gh.lower()
-        if gh_key in by_github:
-            info = by_github[gh_key]
-            return f"gh:{gh_key}", info["github"], info["name"] or info["github"]
-        return f"gh:{gh_key}", gh, name or gh
-
-    # 4. Exact match with members.json GitHub handle
-    if name.lower() in by_github:
-        info = by_github[name.lower()]
-        return f"gh:{name.lower()}", info["github"], info["name"] or info["github"]
-
-    # 5. Fallback to git email / name
-    fallback_key = f"email:{em}" if em else f"name:{name.lower()}"
-    return fallback_key, None, name or em or "unknown"
-
-
-def read_git_commits() -> List[Tuple[str, str, str, dt.date]]:
-    """Read non-merge commits from git log as (sha, author_name, author_email, local_date)."""
-    cmd = [
-        "git",
-        "-C",
-        str(REPO_ROOT),
-        "log",
-        "--no-merges",
-        "--format=%H%x1f%aN%x1f%aE%x1f%at",
-    ]
-    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    if res.returncode != 0:
-        return []
-
-    commits: List[Tuple[str, str, str, dt.date]] = []
-    for line in res.stdout.splitlines():
-        parts = line.split("\x1f")
-        if len(parts) != 4:
-            continue
-        sha, name, email, ts_str = parts
-        if is_bot(name, email):
-            continue
-        try:
-            ts = int(ts_str.strip())
-        except ValueError:
-            continue
-        commit_date = dt.datetime.fromtimestamp(ts, tz=TZ_CN).date()
-        commits.append((sha.strip(), name, email, commit_date))
-    return commits
+    return merged_prs
 
 
 def level_for_count(count: int) -> int:
@@ -210,9 +122,9 @@ def level_for_count(count: int) -> int:
         return 0
     if count == 1:
         return 1
-    if count <= 3:
+    if count == 2:
         return 2
-    if count <= 5:
+    if count <= 4:
         return 3
     return 4
 
@@ -241,13 +153,13 @@ def render_single_row_svg(
         cnt = daily_counts.get(day, 0)
         lvl = level_for_count(cnt)
         x = pad_x + idx * pitch
-        tip = f"{day.isoformat()}: {cnt} commit{'s' if cnt != 1 else ''}"
+        tip = f"{day.isoformat()}: {cnt} merged PR{'s' if cnt != 1 else ''}"
         rects.append(
             f'  <rect x="{x}" y="{pad_y}" width="{cell_w}" height="{cell_h}" '
             f'rx="2" ry="2" class="l{lvl}"><title>{html.escape(tip)}</title></rect>'
         )
 
-    title = html.escape(f"{display_name} - Last {len(days)} days contributions")
+    title = html.escape(f"{display_name} - Last {len(days)} days merged PRs")
     return "\n".join(
         [
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
@@ -278,57 +190,49 @@ def build_wall_markdown(
     stats: List[dict],
     today: dt.date,
     start_day: dt.date,
+    repo: str,
 ) -> str:
     if not stats:
         return (
-            "> 🌱 仓库刚刚初始化，等待第一位同学提交 PR 点亮第一行绿块！\n"
+            "> 🌱 仓库刚刚初始化，等待第一位同学提交并合入 PR 点亮第一行绿块！\n"
             ">\n"
             "> 合入首个 PR 或手动触发 `Update Contribution Wall` Action 后，此处将自动渲染成员贡献绿块表。"
         )
 
     lines = [
-        f"_统计区间：`{start_day.isoformat()}` ~ `{today.isoformat()}`（共 {DAYS_WINDOW} 天，右端为今日，北京时间 UTC+8）_",
+        f"_统计口径：已合入 `{BASE_BRANCH}` 的 PR · 统计区间：`{start_day.isoformat()}` ~ `{today.isoformat()}`（共 {DAYS_WINDOW} 天，右端为今日，北京时间 UTC+8）_",
         "",
-        "| 成员 | 近 90 天单行贡献绿块 | 90天 / 总提交 | 最近活跃 |",
+        "| 成员 | 近 90 天单行贡献绿块 | 90天 / 总合入PR | 最近活跃 |",
         "| :--- | :--- | :---: | :---: |",
     ]
-
-    repo = os.environ.get("GITHUB_REPOSITORY", "").strip() or DEFAULT_REPO
 
     for item in stats:
         gh = item["github"]
         display = item["display"]
         slug = item["slug"]
-        recent = item["recent_commits"]
-        total = item["total_commits"]
+        recent = item["recent_prs"]
+        total = item["total_prs"]
         last_active = item["last_active"].isoformat() if item["last_active"] else "-"
         svg_url = (
             f"https://cdn.jsdelivr.net/gh/{repo}@main/"
             f"assets/contrib/{slug}.svg?v={today.strftime('%Y%m%d')}-{total}"
         )
 
-        if gh:
-            avatar = (
-                f'<img src="https://github.com/{gh}.png?size=64" '
-                f'width="24" height="24" align="absmiddle" alt="{html.escape(gh)}" />'
-            )
-            label = (
-                f"{html.escape(display)} (@{html.escape(gh)})"
-                if display.lower() != gh.lower()
-                else f"@{html.escape(gh)}"
-            )
-            member_cell = f'{avatar} <a href="https://github.com/{gh}">{label}</a>'
-            bar_cell = (
-                f'<a href="https://github.com/{gh}">'
-                f'<img src="{svg_url}" alt="{html.escape(gh)} 90-day contributions" />'
-                f"</a>"
-            )
-        else:
-            member_cell = html.escape(display)
-            bar_cell = (
-                f'<img src="{svg_url}" '
-                f'alt="{html.escape(display)} 90-day contributions" />'
-            )
+        avatar = (
+            f'<img src="https://github.com/{gh}.png?size=64" '
+            f'width="24" height="24" align="absmiddle" alt="{html.escape(gh)}" />'
+        )
+        label = (
+            f"{html.escape(display)} (@{html.escape(gh)})"
+            if display.lower() != gh.lower()
+            else f"@{html.escape(gh)}"
+        )
+        member_cell = f'{avatar} <a href="https://github.com/{gh}">{label}</a>'
+        bar_cell = (
+            f'<a href="https://github.com/{gh}">'
+            f'<img src="{svg_url}" alt="{html.escape(gh)} 90-day merged PRs" />'
+            f"</a>"
+        )
 
         lines.append(
             f"| {member_cell} | {bar_cell} | **{recent}** / {total} | `{last_active}` |"
@@ -353,41 +257,32 @@ def update_readme(wall_md: str) -> None:
 
 
 def main() -> None:
-    by_github, email_map, _ = load_members_config()
-    sha_to_login, api_email_to_login = fetch_github_author_maps()
-    commits = read_git_commits()
+    repo = os.environ.get("GITHUB_REPOSITORY", "").strip() or DEFAULT_REPO
+    by_github = load_members_config()
+    merged_prs = fetch_merged_prs(repo)
 
     today = dt.datetime.now(tz=TZ_CN).date()
     start_day = today - dt.timedelta(days=DAYS_WINDOW - 1)
     days = [start_day + dt.timedelta(days=i) for i in range(DAYS_WINDOW)]
 
     records: Dict[str, dict] = {}
-    for commit_sha, author_name, author_email, commit_date in commits:
-        api_login = sha_to_login.get(commit_sha)
-        if is_bot(author_name, author_email, api_login):
-            continue
-        key, gh, display = resolve_identity(
-            commit_sha,
-            author_name,
-            author_email,
-            by_github,
-            email_map,
-            sha_to_login,
-            api_email_to_login,
-        )
-        if key not in records:
-            records[key] = {
-                "github": gh,
+    for login, merged_date in merged_prs:
+        gh_key = login.lower()
+        if gh_key not in records:
+            info = by_github.get(gh_key)
+            display = (info["name"] if info and info["name"] else login)
+            records[gh_key] = {
+                "github": info["github"] if info else login,
                 "display": display,
                 "daily": defaultdict(int),
-                "total_commits": 0,
+                "total_prs": 0,
                 "last_active": None,
             }
-        rec = records[key]
-        rec["total_commits"] += 1
-        rec["daily"][commit_date] += 1
-        if rec["last_active"] is None or commit_date > rec["last_active"]:
-            rec["last_active"] = commit_date
+        rec = records[gh_key]
+        rec["total_prs"] += 1
+        rec["daily"][merged_date] += 1
+        if rec["last_active"] is None or merged_date > rec["last_active"]:
+            rec["last_active"] = merged_date
 
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     for old_svg in ASSETS_DIR.glob("*.svg"):
@@ -396,8 +291,8 @@ def main() -> None:
     stats: List[dict] = []
     used_slugs: Dict[str, int] = {}
     for rec in records.values():
-        recent_commits = sum(rec["daily"].get(d, 0) for d in days)
-        base_slug = slugify(rec["github"] or rec["display"])
+        recent_prs = sum(rec["daily"].get(d, 0) for d in days)
+        base_slug = slugify(rec["github"])
         if base_slug in used_slugs:
             used_slugs[base_slug] += 1
             slug = f"{base_slug}-{used_slugs[base_slug]}"
@@ -413,23 +308,26 @@ def main() -> None:
                 "github": rec["github"],
                 "display": rec["display"],
                 "slug": slug,
-                "recent_commits": recent_commits,
-                "total_commits": rec["total_commits"],
+                "recent_prs": recent_prs,
+                "total_prs": rec["total_prs"],
                 "last_active": rec["last_active"],
             }
         )
 
     stats.sort(
         key=lambda x: (
-            -x["recent_commits"],
-            -x["total_commits"],
-            (x["github"] or x["display"]).lower(),
+            -x["recent_prs"],
+            -x["total_prs"],
+            x["github"].lower(),
         )
     )
 
-    wall_md = build_wall_markdown(stats, today, start_day)
+    wall_md = build_wall_markdown(stats, today, start_day, repo)
     update_readme(wall_md)
-    print(f"Updated README contribution wall for {len(stats)} contributor(s).")
+    print(
+        f"Updated README contribution wall for {len(stats)} contributor(s) "
+        f"from {len(merged_prs)} merged PR(s)."
+    )
 
 
 if __name__ == "__main__":
