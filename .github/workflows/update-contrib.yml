@@ -34,6 +34,8 @@ jobs:
           python-version: "3.12"
 
       - name: Generate 90-day single-row SVGs and update README
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/generate_contrib.py
 
       - name: Commit and push changes if any
