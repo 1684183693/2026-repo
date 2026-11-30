@@ -34,9 +34,11 @@
 > **如何上墙**：只要你的 PR 合入 `main` 分支即可自动上墙！若本地 Git 邮箱与 GitHub 用户名不一致，可在 [`members.json`](./members.json) 中登记映射，确保正确显示你的 GitHub 头像与主页链接。
 
 <!-- CONTRIB_WALL_START -->
-> 🌱 仓库刚刚初始化，等待第一位同学提交 PR 点亮第一行绿块！
->
-> 合入首个 PR 或手动触发 `Update Contribution Wall` Action 后，此处将自动渲染成员贡献绿块表。
+_统计区间：`2026-09-02` ~ `2026-11-30`（共 90 天，右端为今日，北京时间 UTC+8）_
+
+| 成员 | 近 90 天单行贡献绿块 | 90天 / 总提交 | 最近活跃 |
+| :--- | :--- | :---: | :---: |
+| hekinya | <img src="./assets/contrib/hekinya.svg" alt="hekinya 90-day contributions" /> | **1** / 1 | `2026-11-30` |
 <!-- CONTRIB_WALL_END -->
 
 ---
