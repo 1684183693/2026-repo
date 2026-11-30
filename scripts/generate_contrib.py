@@ -22,6 +22,7 @@ ASSETS_DIR = REPO_ROOT / "assets" / "contrib"
 
 DAYS_WINDOW = 90
 TZ_CN = dt.timezone(dt.timedelta(hours=8))
+DEFAULT_REPO = "HHU-ACM/2026-repo"
 
 START_MARKER = "<!-- CONTRIB_WALL_START -->"
 END_MARKER = "<!-- CONTRIB_WALL_END -->"
@@ -292,6 +293,8 @@ def build_wall_markdown(
         "| :--- | :--- | :---: | :---: |",
     ]
 
+    repo = os.environ.get("GITHUB_REPOSITORY", "").strip() or DEFAULT_REPO
+
     for item in stats:
         gh = item["github"]
         display = item["display"]
@@ -299,6 +302,10 @@ def build_wall_markdown(
         recent = item["recent_commits"]
         total = item["total_commits"]
         last_active = item["last_active"].isoformat() if item["last_active"] else "-"
+        svg_url = (
+            f"https://cdn.jsdelivr.net/gh/{repo}@main/"
+            f"assets/contrib/{slug}.svg?v={today.strftime('%Y%m%d')}-{total}"
+        )
 
         if gh:
             avatar = (
@@ -313,13 +320,13 @@ def build_wall_markdown(
             member_cell = f'{avatar} <a href="https://github.com/{gh}">{label}</a>'
             bar_cell = (
                 f'<a href="https://github.com/{gh}">'
-                f'<img src="./assets/contrib/{slug}.svg" alt="{html.escape(gh)} 90-day contributions" />'
+                f'<img src="{svg_url}" alt="{html.escape(gh)} 90-day contributions" />'
                 f"</a>"
             )
         else:
             member_cell = html.escape(display)
             bar_cell = (
-                f'<img src="./assets/contrib/{slug}.svg" '
+                f'<img src="{svg_url}" '
                 f'alt="{html.escape(display)} 90-day contributions" />'
             )
 

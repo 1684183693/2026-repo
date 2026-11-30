@@ -49,3 +49,7 @@ jobs:
           fi
           git commit -m "chore(ci): update 90-day contribution wall [skip ci]"
           git push
+          for f in assets/contrib/*.svg; do
+            [ -f "$f" ] || continue
+            curl -sS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/${f}" >/dev/null || true
+          done
