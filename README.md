@@ -40,7 +40,7 @@ _统计区间：`2026-09-02` ~ `2026-11-30`（共 90 天，右端为今日，北
 | :--- | :--- | :---: | :---: |
 | <img src="https://github.com/Afterairone.png?size=64" width="24" height="24" align="absmiddle" alt="Afterairone" /> <a href="https://github.com/Afterairone">@Afterairone</a> | <a href="https://github.com/Afterairone"><img src="https://cdn.jsdelivr.net/gh/HHU-ACM/2026-repo@main/assets/contrib/afterairone.svg?v=20261130-8" alt="Afterairone 90-day contributions" /></a> | **8** / 8 | `2026-11-30` |
 | <img src="https://github.com/hekinya.png?size=64" width="24" height="24" align="absmiddle" alt="hekinya" /> <a href="https://github.com/hekinya">@hekinya</a> | <a href="https://github.com/hekinya"><img src="https://cdn.jsdelivr.net/gh/HHU-ACM/2026-repo@main/assets/contrib/hekinya.svg?v=20261130-7" alt="hekinya 90-day contributions" /></a> | **7** / 7 | `2026-11-30` |
-| <img src="https://github.com/jiushu-gif.png?size=64" width="24" height="24" align="absmiddle" alt="jiushu-gif" /> <a href="https://github.com/jiushu-gif">jiushu (@jiushu-gif)</a> | <a href="https://github.com/jiushu-gif"><img src="https://cdn.jsdelivr.net/gh/HHU-ACM/2026-repo@main/assets/contrib/jiushu-gif.svg?v=20261130-5" alt="jiushu-gif 90-day contributions" /></a> | **5** / 5 | `2026-11-30` |
+| <img src="https://github.com/jiushu-gif.png?size=64" width="24" height="24" align="absmiddle" alt="jiushu-gif" /> <a href="https://github.com/jiushu-gif">jiushu (@jiushu-gif)</a> | <a href="https://github.com/jiushu-gif"><img src="https://cdn.jsdelivr.net/gh/HHU-ACM/2026-repo@main/assets/contrib/jiushu-gif.svg?v=20261130-7" alt="jiushu-gif 90-day contributions" /></a> | **7** / 7 | `2026-11-30` |
 <!-- CONTRIB_WALL_END -->
 
 ---
