@@ -18,7 +18,8 @@ AI做的,用于测试
 
 ## AC 代码
 
-// 在这里贴上你在 Codeforces 上通过的代码。
+```cpp
+// 在这里贴上你在 Codeforces 上通过的代码。...
 #include <algorithm>
 #include <iostream>
 #include <string>
