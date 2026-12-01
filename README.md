@@ -145,7 +145,7 @@ git merge upstream/main
 git push origin main
 
 # 4. 基于最新 main 创建并切换到新分支（分支名见下文规范）
-git checkout -b "<你的名字>"
+git checkout -b "<分支名>"
 ```
 
 ---
@@ -179,7 +179,7 @@ git commit -m "feat(solution): add CF1985D Manhattan Circle solution"
 ### 第 6 步：推送分支到你的 Fork 仓库（Push）
 
 ```bash
-git push -u origin "<你的名字>"
+git push -u origin "<分支名>"
 
 ```
 
