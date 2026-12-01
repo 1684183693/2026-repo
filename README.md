@@ -34,14 +34,15 @@
 > **如何上墙**：只要你的 PR 被 Merge 合入 `main` 分支即可自动上墙并展示你的 GitHub 头像！如果想显示自定义中文昵称，可在 [`members.json`](./members.json) 中登记。
 
 <!-- CONTRIB_WALL_START -->
-_统计口径：已合入 `main` 的 PR · 统计区间：`2026-09-02` ~ `2026-11-30`（共 90 天，右端为今日，北京时间 UTC+8）_
+_统计口径：已合入 `main` 的 PR · 统计区间：`2026-09-03` ~ `2026-12-01`（共 90 天，右端为今日，北京时间 UTC+8）_
 
 | 成员 | 近 90 天单行贡献绿块 | 90天 / 总合入PR | 最近活跃 |
 | :--- | :--- | :---: | :---: |
-| <img src="https://github.com/hekinya.png?size=64" width="24" height="24" align="absmiddle" alt="hekinya" /> <a href="https://github.com/hekinya">@hekinya</a> | <a href="https://github.com/hekinya"><img src="https://cdn.jsdelivr.net/gh/HHU-ACM/2026-repo@main/assets/contrib/hekinya.svg?v=20261130-4" alt="hekinya 90-day merged PRs" /></a> | **4** / 4 | `2026-11-30` |
-| <img src="https://github.com/jiushu-gif.png?size=64" width="24" height="24" align="absmiddle" alt="jiushu-gif" /> <a href="https://github.com/jiushu-gif">@jiushu-gif</a> | <a href="https://github.com/jiushu-gif"><img src="https://cdn.jsdelivr.net/gh/HHU-ACM/2026-repo@main/assets/contrib/jiushu-gif.svg?v=20261130-3" alt="jiushu-gif 90-day merged PRs" /></a> | **3** / 3 | `2026-11-30` |
-| <img src="https://github.com/Afterairone.png?size=64" width="24" height="24" align="absmiddle" alt="Afterairone" /> <a href="https://github.com/Afterairone">@Afterairone</a> | <a href="https://github.com/Afterairone"><img src="https://cdn.jsdelivr.net/gh/HHU-ACM/2026-repo@main/assets/contrib/afterairone.svg?v=20261130-2" alt="Afterairone 90-day merged PRs" /></a> | **2** / 2 | `2026-11-30` |
-| <img src="https://github.com/Yogxy.png?size=64" width="24" height="24" align="absmiddle" alt="Yogxy" /> <a href="https://github.com/Yogxy">@Yogxy</a> | <a href="https://github.com/Yogxy"><img src="https://cdn.jsdelivr.net/gh/HHU-ACM/2026-repo@main/assets/contrib/yogxy.svg?v=20261130-1" alt="Yogxy 90-day merged PRs" /></a> | **1** / 1 | `2026-11-30` |
+| <img src="https://github.com/hekinya.png?size=64" width="24" height="24" align="absmiddle" alt="hekinya" /> <a href="https://github.com/hekinya">@hekinya</a> | <a href="https://github.com/hekinya"><img src="https://cdn.jsdelivr.net/gh/HHU-ACM/2026-repo@main/assets/contrib/hekinya.svg?v=20261201-4" alt="hekinya 90-day merged PRs" /></a> | **4** / 4 | `2026-11-30` |
+| <img src="https://github.com/jiushu-gif.png?size=64" width="24" height="24" align="absmiddle" alt="jiushu-gif" /> <a href="https://github.com/jiushu-gif">@jiushu-gif</a> | <a href="https://github.com/jiushu-gif"><img src="https://cdn.jsdelivr.net/gh/HHU-ACM/2026-repo@main/assets/contrib/jiushu-gif.svg?v=20261201-3" alt="jiushu-gif 90-day merged PRs" /></a> | **3** / 3 | `2026-11-30` |
+| <img src="https://github.com/Afterairone.png?size=64" width="24" height="24" align="absmiddle" alt="Afterairone" /> <a href="https://github.com/Afterairone">@Afterairone</a> | <a href="https://github.com/Afterairone"><img src="https://cdn.jsdelivr.net/gh/HHU-ACM/2026-repo@main/assets/contrib/afterairone.svg?v=20261201-2" alt="Afterairone 90-day merged PRs" /></a> | **2** / 2 | `2026-11-30` |
+| <img src="https://github.com/cyr-12345.png?size=64" width="24" height="24" align="absmiddle" alt="cyr-12345" /> <a href="https://github.com/cyr-12345">@cyr-12345</a> | <a href="https://github.com/cyr-12345"><img src="https://cdn.jsdelivr.net/gh/HHU-ACM/2026-repo@main/assets/contrib/cyr-12345.svg?v=20261201-1" alt="cyr-12345 90-day merged PRs" /></a> | **1** / 1 | `2026-12-01` |
+| <img src="https://github.com/Yogxy.png?size=64" width="24" height="24" align="absmiddle" alt="Yogxy" /> <a href="https://github.com/Yogxy">@Yogxy</a> | <a href="https://github.com/Yogxy"><img src="https://cdn.jsdelivr.net/gh/HHU-ACM/2026-repo@main/assets/contrib/yogxy.svg?v=20261201-1" alt="Yogxy 90-day merged PRs" /></a> | **1** / 1 | `2026-11-30` |
 <!-- CONTRIB_WALL_END -->
 
 ---
