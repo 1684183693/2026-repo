@@ -30,20 +30,17 @@ void solve() {
 
     if (power.size() < target - 1) ans = -1;
     else {
-        std::vector<i64> cost(target + 1, LLONG_MAX);
-        int level = 1;
-        cost[1] = 0;
+        std::vector<i64> dp(target+1, 1e18);
+        dp[1] = 0;
+        
         for (int i=0; i<power.size(); ++i) {
-
-            if (level > power[i].lev) {
-                cost[level] = 1LL * std::min(cost[level-1] + power[i].pow, cost[level]);
-            }
-            else if (level == power[i].lev) {
-                level++;
-                cost[level] = cost[level-1] + power[i].pow;
+            
+            for (int j=target; j-1 >= power[i].lev; --j) {
+                dp[j] = std::min(dp[j], dp[j - 1] + 1LL * power[i].pow);
             }
         }
-        ans += 1LL * cost[target];
+
+        ans += dp[target];
     }
 
     std::cout << ans << '\n';
