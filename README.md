@@ -62,7 +62,7 @@ _统计口径：已合入 `main` 的 PR · 统计区间：`2026-09-04` ~ `2026-1
 ├── solutions/                    # 题解区（下一级为成员目录）
 │   └── <你的名字>/                # 例如：solutions/zhangsan/
 │       ├── codeforces/           # 建议在个人目录下按 OJ 平台分类
-│       │   └── CF1985D-Manhattan-Circle.md
+│       │   └── 1145_A.cpp
 │       ├── luogu/                # 例如：P3372-线段树1.md
 │       ├── atcoder/              # 例如：ABC360D-Ghost-Ants.md
 │       └── leetcode/             # 例如：LC0001-两数之和.md
